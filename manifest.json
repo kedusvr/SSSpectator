@@ -1,0 +1,15 @@
+{
+  "$schema": "https://raw.githubusercontent.com/bsmg/BSIPA-MetadataFileSchema/master/Schema.json",
+  "id": "SSSpectator",
+  "name": "SSSpectator",
+  "author": "local",
+  "version": "0.7.0",
+  "description": "Watch ScoreSaber live players with the BeatLeader replayer",
+  "gameVersion": "1.40.8",
+  "dependsOn": {
+    "BSIPA": "^4.3.0",
+    "BeatLeader": ">=0.0.0",
+    "BeatSaberMarkupLanguage": ">=0.0.0",
+    "SongCore": ">=0.0.0"
+  }
+}

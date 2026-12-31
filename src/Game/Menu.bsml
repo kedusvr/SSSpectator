@@ -1,0 +1,57 @@
+<vertical xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" spacing="0.5" child-expand-height="false">
+  <horizontal spacing="1">
+    <button id="mode" text="World" on-click="mode" pref-height="6.5" pref-width="22"/>
+    <button id="left" text="&lt;" on-click="left" pref-height="6.5" pref-width="9"/>
+    <text id="country" text="--" align="Center" pref-width="10" font-size="4"/>
+    <button id="right" text="&gt;" on-click="right" pref-height="6.5" pref-width="9"/>
+    <button id="delay" text="Delay" on-click="cycle" pref-height="6.5" pref-width="26"/>
+  </horizontal>
+  <text id="status" text="" align="Center" font-size="2.8"/>
+  <horizontal id="row0" spacing="1" pref-height="6.5" bg="round-rect-panel" child-align="MiddleLeft" child-expand-width="false" child-expand-height="false" pad-left="1" pad-right="1">
+    <text id="rank0" text="" pref-width="10" font-size="3.2" align="Left"/>
+    <img id="avatar0" pref-width="5.5" pref-height="5.5"/>
+    <img id="flag0" pref-width="5.4" pref-height="3.6"/>
+    <clickable-text id="name0" text="-" on-click="s0" pref-width="33" font-size="3.5" align="Left"/>
+    <text id="pp0" text="" pref-width="19" font-size="3.2" align="Right" font-color="#6c6cff"/>
+    <text id="state0" text="" pref-width="13" font-size="2.8" align="Right"/>
+  </horizontal>
+  <horizontal id="row1" spacing="1" pref-height="6.5" bg="round-rect-panel" child-align="MiddleLeft" child-expand-width="false" child-expand-height="false" pad-left="1" pad-right="1">
+    <text id="rank1" text="" pref-width="10" font-size="3.2" align="Left"/>
+    <img id="avatar1" pref-width="5.5" pref-height="5.5"/>
+    <img id="flag1" pref-width="5.4" pref-height="3.6"/>
+    <clickable-text id="name1" text="-" on-click="s1" pref-width="33" font-size="3.5" align="Left"/>
+    <text id="pp1" text="" pref-width="19" font-size="3.2" align="Right" font-color="#6c6cff"/>
+    <text id="state1" text="" pref-width="13" font-size="2.8" align="Right"/>
+  </horizontal>
+  <horizontal id="row2" spacing="1" pref-height="6.5" bg="round-rect-panel" child-align="MiddleLeft" child-expand-width="false" child-expand-height="false" pad-left="1" pad-right="1">
+    <text id="rank2" text="" pref-width="10" font-size="3.2" align="Left"/>
+    <img id="avatar2" pref-width="5.5" pref-height="5.5"/>
+    <img id="flag2" pref-width="5.4" pref-height="3.6"/>
+    <clickable-text id="name2" text="-" on-click="s2" pref-width="33" font-size="3.5" align="Left"/>
+    <text id="pp2" text="" pref-width="19" font-size="3.2" align="Right" font-color="#6c6cff"/>
+    <text id="state2" text="" pref-width="13" font-size="2.8" align="Right"/>
+  </horizontal>
+  <horizontal id="row3" spacing="1" pref-height="6.5" bg="round-rect-panel" child-align="MiddleLeft" child-expand-width="false" child-expand-height="false" pad-left="1" pad-right="1">
+    <text id="rank3" text="" pref-width="10" font-size="3.2" align="Left"/>
+    <img id="avatar3" pref-width="5.5" pref-height="5.5"/>
+    <img id="flag3" pref-width="5.4" pref-height="3.6"/>
+    <clickable-text id="name3" text="-" on-click="s3" pref-width="33" font-size="3.5" align="Left"/>
+    <text id="pp3" text="" pref-width="19" font-size="3.2" align="Right" font-color="#6c6cff"/>
+    <text id="state3" text="" pref-width="13" font-size="2.8" align="Right"/>
+  </horizontal>
+  <horizontal id="row4" spacing="1" pref-height="6.5" bg="round-rect-panel" child-align="MiddleLeft" child-expand-width="false" child-expand-height="false" pad-left="1" pad-right="1">
+    <text id="rank4" text="" pref-width="10" font-size="3.2" align="Left"/>
+    <img id="avatar4" pref-width="5.5" pref-height="5.5"/>
+    <img id="flag4" pref-width="5.4" pref-height="3.6"/>
+    <clickable-text id="name4" text="-" on-click="s4" pref-width="33" font-size="3.5" align="Left"/>
+    <text id="pp4" text="" pref-width="19" font-size="3.2" align="Right" font-color="#6c6cff"/>
+    <text id="state4" text="" pref-width="13" font-size="2.8" align="Right"/>
+  </horizontal>
+  <horizontal spacing="2">
+    <button text="&lt;" on-click="prev" pref-height="6.5"/>
+    <button text="Refresh" on-click="refresh" pref-height="6.5"/>
+    <button text="Stop" on-click="stop" pref-height="6.5"/>
+    <button id="chat" text="Chat" on-click="chat" pref-height="6.5"/>
+    <button text="&gt;" on-click="next" pref-height="6.5"/>
+  </horizontal>
+</vertical>

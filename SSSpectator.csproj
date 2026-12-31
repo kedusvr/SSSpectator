@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>SSSpectator</AssemblyName>
+    <LangVersion>9</LangVersion>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <!-- 配布するdllに、ビルドしたPCのフォルダ名(ユーザー名)を残さない -->
+    <DebugType>none</DebugType>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Version>0.7.0</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src\**\*.cs" />
+    <EmbeddedResource Include="src\Game\Menu.bsml" LogicalName="SSSpectator.Menu.bsml" />
+    <EmbeddedResource Include="manifest.json" LogicalName="SSSpectator.manifest.json" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- ゲーム本体と導入済みmodのDLLを参照する -->
+    <Reference Include="$(BeatSaberDir)\Beat Saber_Data\Managed\*.dll" Exclude="$(BeatSaberDir)\Beat Saber_Data\Managed\System*.dll;$(BeatSaberDir)\Beat Saber_Data\Managed\mscorlib.dll;$(BeatSaberDir)\Beat Saber_Data\Managed\netstandard.dll;$(BeatSaberDir)\Beat Saber_Data\Managed\Mono.*.dll;$(BeatSaberDir)\Beat Saber_Data\Managed\Microsoft.CSharp.dll" Private="false" />
+    <Reference Include="$(BeatSaberDir)\Plugins\BeatLeader.dll;$(BeatSaberDir)\Plugins\BSML.dll;$(BeatSaberDir)\Plugins\SongCore.dll" Private="false" />
+    <Reference Include="$(BeatSaberDir)\Libs\Newtonsoft.Json.dll" Condition="Exists('$(BeatSaberDir)\Libs\Newtonsoft.Json.dll')" Private="false" />
+    <Reference Include="System.Net.Http;System.IO.Compression" />
+  </ItemGroup>
+  <Target Name="CheckGame" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(BeatSaberDir)\Plugins\BeatLeader.dll')" Text="BeatLeader.dll が見つかりません。build.bat に Beat Saber のフォルダを指定してください。" />
+    <Error Condition="!Exists('$(BeatSaberDir)\Plugins\BSML.dll')" Text="BSML.dll が見つかりません。" />
+    <Error Condition="!Exists('$(BeatSaberDir)\Plugins\SongCore.dll')" Text="SongCore.dll が見つかりません。" />
+  </Target>
+</Project>
