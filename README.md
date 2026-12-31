@@ -71,5 +71,4 @@ ScoreSaberでライブ公開中のプレイヤーを、Beat Saber内(VR)でBeatL
 - BeatSaverにない版の譜面やOST曲は観られません
 - ライブ公開をオフにしている人は一覧に出ません
 
-## 不具合の報告
-`Logs\_latest.log` の `SSSpectator` を含む行と、その下の数行を添えてください。
+
