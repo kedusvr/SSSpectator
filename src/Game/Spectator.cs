@@ -82,7 +82,7 @@ namespace SSSpectator {
             text = (text ?? "").Trim();
             if (text.Length == 0 || Following == null) return false;
             if (text.Length > 200) text = text.Substring(0, 200);
-            var error = ChatSender.Send("player:" + Following, text, out var localId);
+            var error = ChatSender.Send("player:" + Following, text, Name, out var localId);
             _pendingText = error == null ? text : null;
             _localPlayerId = localId;
             _pendingUntil = Time.realtimeSinceStartup + 6f;
@@ -134,6 +134,9 @@ namespace SSSpectator {
             try {
                 _panel = ChatPanel.Open(this, replay);
                 _panelInReplay = replay;
+                // 送るときに使えるよう、自分の名前を先に調べておく
+                var me = ChatSender.LocalPlayerId();
+                if (me.Length > 0) Directory.Request(me, true);
             } catch (Exception ex) {
                 Plugin.Log.Error(ex);
                 _chatCheckAt = Time.realtimeSinceStartup + 10f; // 失敗が続かないように間を空ける

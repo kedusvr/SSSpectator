@@ -3,7 +3,7 @@
   "id": "SSSpectator",
   "name": "SSSpectator",
   "author": "local",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Watch ScoreSaber live players with the BeatLeader replayer",
   "gameVersion": "1.40.8",
   "dependsOn": {

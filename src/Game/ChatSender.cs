@@ -37,22 +37,44 @@ namespace SSSpectator {
             _service = service;
         }
 
+        private static object Find(out Type type) {
+            var found = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType(ServiceType)).FirstOrDefault(t => t != null);
+            type = found;
+            if (found == null) return null;
+            foreach (var context in Resources.FindObjectsOfTypeAll<Zenject.SceneContext>()) {
+                var service = context.Container?.TryResolve(found);
+                if (service != null) return service;
+            }
+            return null;
+        }
+
+        // 取れなければ空
+        public static string LocalPlayerId() {
+            try {
+                var service = Find(out var type);
+                return service == null ? "" : type.GetProperty("LocalPlayerId", Any)?.GetValue(service) as string ?? "";
+            } catch (Exception ex) {
+                Plugin.Log.Debug(ex.Message);
+                return "";
+            }
+        }
+
         // 送り出せたらnull、だめなら理由
-        public static string Send(string matchId, string text, out string localPlayerId) {
+        public static string Send(string matchId, string text, Func<string, string> lookup, out string localPlayerId) {
             localPlayerId = "";
             try {
-                var type = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType(ServiceType)).FirstOrDefault(t => t != null);
+                var service = Find(out var type);
                 if (type == null) return "ScoreSaber mod is not installed";
-                object service = null;
-                foreach (var context in Resources.FindObjectsOfTypeAll<Zenject.SceneContext>()) {
-                    service = context.Container?.TryResolve(type);
-                    if (service != null) break;
-                }
                 if (service == null) return "ScoreSaber live service not found";
                 if (!(bool)type.GetProperty("IsConnectedToLudus", Any).GetValue(service)) return "ScoreSaber is not connected";
                 localPlayerId = (string)type.GetProperty("LocalPlayerId", Any).GetValue(service);
                 var connectionId = (string)type.GetField("_connectionId", Any).GetValue(service);
                 var name = (string)type.GetMethod("LocalPlayerDisplayName", Any).Invoke(service, null);
+                // 自分の名前が取れていなければ、プロフィールの名前で送る
+                if (ChatLog.IsPlaceholder(name)) {
+                    var found = lookup(localPlayerId);
+                    if (!string.IsNullOrEmpty(found) && found != localPlayerId) name = found;
+                }
                 var outgoing = type.GetField("_outgoing", Any).GetValue(service);
                 Listen(type, service);
                 if (matchId != "player:" + localPlayerId && _followed != connectionId + matchId) {

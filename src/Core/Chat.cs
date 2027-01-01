@@ -24,10 +24,13 @@ namespace SSSpectator.Core {
 
         public void Clear() => _items.Clear();
 
+        // ScoreSaber modは名前が分からないとき "Player" を入れて送る
+        public static bool IsPlaceholder(string name) => string.IsNullOrWhiteSpace(name) || name == "Player";
+
         // 1件1行。改行は詰め、長すぎる文は切る
         public static string Line(ChatEntry e, System.Func<string, string> lookup = null) {
             // 名前が付いてこないときはIDから調べる
-            var name = e.Name.Length > 0 ? e.Name : lookup != null && e.PlayerId.Length > 0 ? lookup(e.PlayerId) : e.PlayerId;
+            var name = !IsPlaceholder(e.Name) ? e.Name : lookup != null && e.PlayerId.Length > 0 ? lookup(e.PlayerId) : e.PlayerId;
             name = System.Text.RegularExpressions.Regex.Replace(name, "<[^>]*>", "");
             if (name.Length == 0) name = "viewer";
             var line = (name + ": " + e.Text).Replace('\r', ' ').Replace('\n', ' ');
