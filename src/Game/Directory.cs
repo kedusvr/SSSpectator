@@ -28,6 +28,8 @@ namespace SSSpectator {
             else if (!_queue.Contains(id)) _queue.AddLast(id);
         }
 
+        public void CancelPending() => _queue.Clear();
+
         public void RetryFailed() => _failed.Clear();
 
         // サーバーの制限を超えないように、間隔を空けて取得する

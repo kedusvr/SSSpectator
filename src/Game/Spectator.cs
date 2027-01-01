@@ -9,6 +9,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace SSSpectator {
     // 一覧の受信、相手のプレイの受信、連続再生を管理する
@@ -42,6 +43,48 @@ namespace SSSpectator {
         public Composer Draft { get; } = new Composer();
         private Task<List<List<string>>> _conversion;
         private int _conversionVersion;
+
+        // 観戦していないときは何もしないための状態
+        public Func<bool> ListVisible = () => false; // 一覧タブが表示中か
+        private bool _wasVisible, _resume;
+        private float _checkAt, _hiddenSince, _ownPlaySince;
+
+        private static bool InGame() => SceneManager.GetSceneByName("GameCore").isLoaded;
+
+        private void CheckIdle() {
+            if (Time.realtimeSinceStartup < _checkAt) return;
+            float now = Time.realtimeSinceStartup;
+            _checkAt = now + 0.25f;
+
+            // 自分で曲を遊び始めたら観戦をやめる(場面の切り替わり中を除くため3秒待つ)
+            if (Following != null && !_busy && InGame() && !ReplayerLauncher.IsStartedAsReplay) {
+                if (_ownPlaySince == 0f) _ownPlaySince = now;
+                else if (now - _ownPlaySince > 3f) StopFollowing();
+            } else _ownPlaySince = 0f;
+
+            bool visible = ListVisible();
+            if (visible) {
+                _hiddenSince = 0f;
+                if (!_wasVisible) {
+                    if (_resume) { _resume = false; Connect(); }
+                    Changed?.Invoke();
+                }
+            } else if (Following == null && _client != null) {
+                // 一覧を閉じていて観戦もしていなければ、通信を切る
+                if (_hiddenSince == 0f) _hiddenSince = now;
+                else if (now - _hiddenSince > 2f) Disconnect();
+            }
+            _wasVisible = visible;
+        }
+
+        private void Disconnect() {
+            _client.Dispose();
+            _client = null;
+            _resume = true;
+            _hiddenSince = 0f;
+            Players = new List<LivePlayer>();
+            Directory.CancelPending();
+        }
 
         private void Start() => ChatSender.ServerError += OnChatError;
 
@@ -120,10 +163,11 @@ namespace SSSpectator {
         // 相手を選んでいる間は、曲選択でも曲の合間でもチャット欄を出しておく。
         // 自分で曲を遊んでいる間だけは隠す
         private void UpdateChatPanel() {
+            if (Following == null) { CloseChat(); return; }
             if (Time.realtimeSinceStartup < _chatCheckAt) return;
             _chatCheckAt = Time.realtimeSinceStartup + 0.25f;
 
-            bool playing = Resources.FindObjectsOfTypeAll<AudioTimeSyncController>().Any(c => c.isActiveAndEnabled);
+            bool playing = InGame(); // 全オブジェクトの走査は重いので場面で判定する
             bool replay = playing && ReplayerLauncher.IsStartedAsReplay;
             if (Following == null || !ChatEnabled || (playing && !replay) || ReplayerMenuLoader.Instance == null) {
                 CloseChat();
@@ -168,7 +212,7 @@ namespace SSSpectator {
 
         public void Follow(string playerId) {
             if (_client == null) Connect();
-            if (playerId != Following) ClearChat();
+            if (playerId != Following) { ChatSender.Leave(); ClearChat(); }
             Following = playerId;
             _next = null;
             _generation++;
@@ -181,6 +225,7 @@ namespace SSSpectator {
             _next = null;
             _generation++;
             _client?.Follow(null);
+            ChatSender.Leave();
             ClearChat();
             SetStatus("Stopped");
         }
@@ -227,7 +272,8 @@ namespace SSSpectator {
 
         private void Update() {
             while (_main.TryDequeue(out var action)) action();
-            Directory.Tick();
+            CheckIdle();
+            if (Following != null || _wasVisible) Directory.Tick();
             UpdateChatPanel();
             if (_conversion != null && _conversion.IsCompleted) FinishConversion();
             if (_pendingText != null && Time.realtimeSinceStartup > _pendingUntil) {
@@ -258,7 +304,7 @@ namespace SSSpectator {
 
         private static bool InMenu() {
             return ReplayerMenuLoader.Instance != null && !ReplayerLauncher.IsStartedAsReplay
-                && Resources.FindObjectsOfTypeAll<AudioTimeSyncController>().All(c => !c.isActiveAndEnabled)
+                && !InGame()
                 && SongCore.Loader.AreSongsLoaded;
         }
 
@@ -283,6 +329,7 @@ namespace SSSpectator {
                 _downloads.Remove(play.MapHash);
             }
             if (generation != _generation) { _busy = false; yield break; }
+            if (InGame()) { _busy = false; yield break; } // 自分で遊び始めた場合は再生しない
 
             // 遅れが短いときは、ノーツの判定を待たずにすぐ渡す
             int delay = Delay;

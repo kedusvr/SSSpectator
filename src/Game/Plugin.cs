@@ -6,7 +6,7 @@ using IPALogger = IPA.Logging.Logger;
 namespace SSSpectator {
     [Plugin(RuntimeOptions.SingleStartInit)]
     public class Plugin {
-        public const string Version = "0.7.1";
+        public const string Version = "0.8.0";
         internal static IPALogger Log;
 
         [Init]

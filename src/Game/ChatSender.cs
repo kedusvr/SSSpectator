@@ -11,18 +11,21 @@ namespace SSSpectator {
         private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private const string ServiceType = "ScoreSaber.Features.Live.Ludus.Services.LudusSessionService";
 
-        private static string _followed; // 接続IDと部屋。つなぎ直したら入り直す
+        private static string _followed;
+        private static string _room; // 入ったままの部屋 // 接続IDと部屋。つなぎ直したら入り直す
         private static object _service;
         private static Action<string> _listener;
         public static event Action<string> ServerError;
 
         // 観戦者がWebで相手を開くのと同じ「部屋を見る」要求
-        private static void Follow(object outgoing, string connectionId, string matchId) {
+        private static void Follow(object outgoing, string connectionId, string matchId) => Room(outgoing, connectionId, 23, matchId);
+
+        private static void Room(object outgoing, string connectionId, int request, string matchId) {
             var type = outgoing.GetType();
             var sequence = (ulong)type.GetMethod("NextSequence", Any).Invoke(outgoing, null);
             var time = (long)type.GetMethod("NowUnixMs", Any).Invoke(outgoing, null);
             var envelope = new ProtoWriter().U(1, 1).S(2, Guid.NewGuid().ToString("N")).S(3, connectionId)
-                .U(4, sequence).U(5, (ulong)time).M(23, new ProtoWriter().S(1, matchId));
+                .U(4, sequence).U(5, (ulong)time).M(request, new ProtoWriter().S(1, matchId));
             ((Action<byte[]>)type.GetField("_send", Any).GetValue(outgoing))(envelope.ToArray());
         }
 
@@ -35,6 +38,23 @@ namespace SSSpectator {
             };
             added.Invoke(service, new object[] { _listener });
             _service = service;
+        }
+
+        // 観戦をやめたら部屋から出る。入ったままだとScoreSaber modに相手のプレイが届き続ける
+        public static void Leave() {
+            if (_room == null) return;
+            var room = _room;
+            var followed = _followed;
+            _room = _followed = null;
+            try {
+                var service = Find(out var type);
+                if (service == null) return;
+                var connectionId = (string)type.GetField("_connectionId", Any).GetValue(service);
+                if (followed != connectionId + room) return; // つなぎ直していれば、もう入っていない
+                Room(type.GetField("_outgoing", Any).GetValue(service), connectionId, 22, room);
+            } catch (Exception ex) {
+                Plugin.Log.Debug(ex.Message);
+            }
         }
 
         private static object Find(out Type type) {
@@ -80,6 +100,7 @@ namespace SSSpectator {
                 if (matchId != "player:" + localPlayerId && _followed != connectionId + matchId) {
                     Follow(outgoing, connectionId, matchId);
                     _followed = connectionId + matchId;
+                    _room = matchId;
                 }
                 outgoing.GetType().GetMethod("ChatMessage", Any).Invoke(outgoing, new object[] { matchId, text, name, connectionId });
                 return null;

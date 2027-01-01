@@ -8,7 +8,7 @@
     <!-- 配布するdllに、ビルドしたPCのフォルダ名(ユーザー名)を残さない -->
     <DebugType>none</DebugType>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
-    <Version>0.7.1</Version>
+    <Version>0.8.0</Version>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="src\**\*.cs" />

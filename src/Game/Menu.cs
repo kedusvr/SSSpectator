@@ -73,6 +73,7 @@ namespace SSSpectator {
         private Menu(Spectator spectator) {
             _spectator = spectator;
             spectator.Changed += Redraw;
+            spectator.ListVisible = () => _status != null && _status.gameObject.activeInHierarchy;
         }
 
         public static void Register(Spectator spectator) {
@@ -113,7 +114,7 @@ namespace SSSpectator {
         }
 
         private void Redraw() {
-            if (_status == null) return;
+            if (_status == null || !_status.gameObject.activeInHierarchy) return; // 閉じている間は何もしない
             var rows = new[] { _row0, _row1, _row2, _row3, _row4 };
             var ranks = new[] { _rank0, _rank1, _rank2, _rank3, _rank4 };
             var avatars = new[] { _avatar0, _avatar1, _avatar2, _avatar3, _avatar4 };
